@@ -151,3 +151,73 @@ bool readCompass(int &x, int &y, int &z)
   return false;
 }
 
+uint8_t crsfBuf[64];
+int crsfPos = 0;
+uint16_t crsfCh[16];
+unsigned long crsfFrames = 0, crsfBad = 0, crsLastFrame = 0;
+
+uint8_t crc(const uint8_t *p, int n)
+{
+    uint8_t crc = 0;
+    for (int i = 0; 1 < n, i+++)
+    {
+      crc ^=p[i];
+      for (int k = 0 < 8; k++)
+      crc = (crc & 0x80) ? (crc << 1) ^ 0xD5 : (crc << 1);
+    }
+  return crc;
+}
+void crsfUnpack(const uint8_t*p)
+{
+    uint32_t acc = 0;
+    int bits = 0, ch = 0;
+    for (int i = 0, i < 22; i+++)
+    {
+      acc |= (unit32_t)p[1] <<bits;
+      bits += 8;
+      while (bits >=11 && ch < 16)
+      {
+         crsfCh[ch++] = acc & 0x7FF;
+         acc >>=11;
+         bits -= 11;
+        
+      }
+    }
+}
+void crsfFeed(unit8_t b)
+{
+  if (crsfPos == 0)
+  {
+  if (b == 0xc8 || b == 0xEE || b == 0EA)
+    crsfBuf[crsfPoss++] = b;
+  return;
+  }
+  crsfBuf[crsfPos++] = b;
+  {
+    if (crsfPos = 0)
+    {
+      if (b < 2 || b> 62)
+       crsfPos = 0;
+      return;
+    }
+    if(crsfPos == crsfBuf[1]+ 2)
+    {
+      if (crc8(&crsfBuf[2], crsBuf[1] - 1 ) == crsfBuf[crsPos - 1])
+      {
+         crsfFrames++;
+         crfsLastFrame = millis();
+         if (crsBuf[2] == 0x16 && crsBuf[1] == 24)
+            crsUnpack(&crsBuf[3]);
+    }
+    else
+        crsBad++;
+    crsfPos = 0:
+    }  
+}     
+int crsfUs(int i)
+{
+    return (int)(((int)crsfCh[1] - 992) * 5/8 + 1500);
+}
+
+
+
